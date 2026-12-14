@@ -1,9 +1,4 @@
-const express = require('express');
-const app = express();
-
-// operative functions
-
-// calculate NPV
+// Operative functions
 function calculateNpv(discountfactor, cashflows) {
   let arrofPV = [];
   let npv = 0;
@@ -24,31 +19,48 @@ function calculateDPI(initialOutlay, npv) {
   let pv = initialOutlay + npv;
   return Number((pv / initialOutlay).toFixed(2));
 }
-// middleware
 
+// Appwrite Function entry point (CommonJS)
+module.exports = async ({ req, res, log, error }) => {
+  // CORS headers (allows your React/Expo frontend to connect)
+  const headers = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  };
 
-const cors = require('cors');
-app.use(cors({ origin: "http://localhost:8081" }));
-app.use(express.json());
+  // Handle browser/client preflight OPTIONS request
+  if (req.method === "OPTIONS") {
+    return res.send("", 204, headers);
+  }
 
-// routes
+  // Handle POST /api/calculate
+  if (req.path === "/api/calculate" && req.method === "POST") {
+    try {
+      const { discountingFactor, arrOfCashflow } = req.bodyJson || {};
 
-app.post('/api/calculate',( req, res) => {
-    const {discountingFactor, arrOfCashflow} = req.body;
-    const initialOutlay = arrOfCashflow[0];
-    if(!Number.isFinite(discountingFactor) ){
-        return res.status(400).json({error: 'invalid data submitted'});
+      if (
+        !Number.isFinite(discountingFactor) ||
+        !Array.isArray(arrOfCashflow) ||
+        arrOfCashflow.length === 0
+      ) {
+        return res.json({ error: "invalid data submitted" }, 400, headers);
+      }
+
+      const initialOutlay = arrOfCashflow[0];
+      const NPV = calculateNpv(discountingFactor, arrOfCashflow);
+      const DPI = calculateDPI(initialOutlay, NPV);
+      const advice =
+        NPV > 0 && DPI > 1
+          ? "Take the project it is profitable"
+          : "Danger! Keep off";
+
+      return res.json({ NPV: NPV, DPI: DPI, advice: advice }, 200, headers);
+    } catch (err) {
+      error("Calculation error: " + err.message);
+      return res.json({ error: "invalid data submitted" }, 400, headers);
     }
-    else{
-        const NPV = calculateNpv(discountingFactor, arrOfCashflow)
-        const DPI = calculateDPI(initialOutlay, NPV);
-        const advice = NPV > 0 &&  DPI > 1 ? "Take the project it is profitable" : "Danger! Keep off"
-        res.json({NPV: NPV, DPI: DPI, advice: advice});
-    }
-});
+  }
 
-const port = 3000;
-
-app.listen(port, () =>{
-    console.log(`Server is running on port ${port}`); 
-});
+  return res.json({ error: "Route not found" }, 404, headers);
+};
