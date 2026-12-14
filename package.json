@@ -2,10 +2,10 @@
   "name": "firstapi",
   "version": "1.0.0",
   "description": "",
-  "main": "fierce.js",
+  "main": "CalculatedNPV_DPI.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon fierce.js"
+    "dev": "nodemon CalculatedNPV_DPI.js"
   },
   "keywords": [],
   "type": "commonjs",
