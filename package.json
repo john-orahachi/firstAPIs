@@ -2,7 +2,7 @@
   "name": "firstapi",
   "version": "1.0.0",
   "description": "",
-  "main": "CalculatedNPV_DPI.js",
+  "main": "CalculateNPV_DPI.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon CalculatedNPV_DPI.js"
